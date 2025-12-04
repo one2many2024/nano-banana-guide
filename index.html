@@ -1,0 +1,383 @@
+This is a fully functional, single-page interactive website. It includes a **"Copy to Clipboard"** feature, a **Progress Tracker** (gamification), and direct links to open **Google Gemini** (referred to here playfully as "Nano Banana Pro").
+
+You can save the code below as an `.html` file and open it in any browser.
+
+```html
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nano Banana Pro | חדר הכושר ל-AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FFE135; /* Banana Yellow */
+            --secondary: #2D3436;
+            --accent: #0984e3;
+            --bg: #f5f6fa;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+        }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: var(--secondary);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 10px auto;
+        }
+
+        .banana-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--secondary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Sticky Progress Bar */
+        .progress-container {
+            position: sticky;
+            top: 0;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-bar-bg {
+            flex-grow: 1;
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin: 0 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #00b894;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Grid */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            border-top: 5px solid transparent;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .card.category-simple { border-top-color: #00b894; }
+        .card.category-texture { border-top-color: #e17055; }
+        .card.category-tv { border-top-color: #6c5ce7; }
+        .card.category-special { border-top-color: #e84393; }
+
+        .card h3 {
+            margin-top: 0;
+            font-size: 1.3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: #636e72;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+
+        .prompt-box {
+            background: #f1f2f6;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: #2d3436;
+            margin-bottom: 15px;
+            border: 1px solid #dfe6e9;
+            direction: ltr; /* English prompts need LTR */
+            text-align: left;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .btn {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-family: inherit;
+            transition: background 0.2s;
+            font-size: 0.9rem;
+            flex: 1;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-copy {
+            background: #dfe6e9;
+            color: #2d3436;
+        }
+        .btn-copy:hover { background: #b2bec3; }
+
+        .btn-try {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+        .btn-try:hover { background: #000; }
+
+        /* Checkbox wrapper */
+        .check-wrapper {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #eee;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .check-wrapper input {
+            margin-left: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #636e72;
+            font-size: 0.9rem;
+        }
+
+        /* Notification Toast */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+            padding: 16px;
+            position: fixed;
+            z-index: 1000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 17px;
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein {
+            from {bottom: 0; opacity: 0;}
+            to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadeout {
+            from {bottom: 30px; opacity: 1;}
+            to {bottom: 0; opacity: 0;}
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="banana-badge">🍌 Nano Banana Pro</div>
+        <h1>בואו נלמד את המודלים לעבוד בשבילנו</h1>
+        <p>20 פרומפטים שיהפכו אתכם למאסטרים. זה לא קסם, זה שריר.</p>
+    </header>
+
+    <div class="progress-container">
+        <strong>ההתקדמות שלך:</strong>
+        <div class="progress-bar-bg">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <span id="progressText">0/20</span>
+    </div>
+
+    <div class="container" id="cardsContainer">
+        </div>
+
+    <footer>
+        <p>נוצר בעזרת Gemini | המדריך לא רשמי, הכיף אמיתי.</p>
+    </footer>
+
+    <div id="toast">הפרומפט הועתק! 📋</div>
+
+    <script>
+        // Data for all 20 prompts
+        const prompts = [
+            // Part A: Simple
+            { id: 1, category: 'simple', title: '1. דמות וקטורית', desc: 'לוגו מגניב או סטיקר חד. קווים עבים וצבעים שטוחים.', prompt: 'Create a thick-line vector art illustration of a teenager skateboarding with the text "Slide Code". Bold outlines, bright flat colors, minimal shading, sticker-art vibe, square 1:1 ratio.' },
+            { id: 2, category: 'simple', title: '2. וינטג\' 1930', desc: 'נוסטלגיה של שחור לבן, גרין ושריטות פילם.', prompt: 'Create a vintage 1930s rubber hose animation style illustration of a cheerful cat wearing a bowler hat and white gloves dancing on a steamboat. Black and white, film grain, flickering scratches, vignetted border.' },
+            { id: 15, category: 'simple', title: '15. Corporate Memphis', desc: 'הסגנון השטוח והצבעוני של ההייטק. מעולה למצגות.', prompt: 'Create a Corporate-Memphis flat-design illustration of a diverse team assembling a giant puzzle. Abstract proportions, bright palete.' },
+            { id: 20, category: 'simple', title: '20. קו נקי (Ligne Claire)', desc: 'מינימליזם אירופאי, צבעים שטוחים וקווי מתאר ברורים.', prompt: 'Create a Clear-Line (Ligne Claire) style illustration of a young reporter walking through a European plaza. Flat colors, clean outlines.' },
+            
+            // Part B: Texture
+            { id: 3, category: 'texture', title: '3. סטופ מושן (פלסטלינה)', desc: 'טביעות אצבע וטקסטורה אמיתית. תאורה קולנועית רכה.', prompt: 'Create a stop-motion claymation style image of a friendly green monster standing in a cave. Visible clay texture, thumbprints, soft cinematic lighting.' },
+            { id: 4, category: 'texture', title: '4. צעצוע אספנים (Vinyl)', desc: 'פלסטיק מבריק וחלק, רקע סטודיו רך. כמו בובות פופ.', prompt: 'Create a 3D render of a collectible vinyl-toy style character: stylized tiger mascot wearing a hoodie, smooth glossy plastic, soft pastel studio background.' },
+            { id: 10, category: 'texture', title: '10. צבעי מים', desc: 'איור לספר ילדים. טקסטורת נייר וצבעים רכים.', prompt: 'Create a whimsical watercolor storybook illustration of a bear wearing a scarf, sitting on a log in a forest drinking tea. Soft edges, pastel palette, visible paper texture.' },
+            { id: 11, category: 'texture', title: '11. מגזרות נייר', desc: 'שכבות של נייר עם צללים שיוצרים עומק.', prompt: 'Create a digital illustration mimicking paper cut-out style: a submarine exploring an underwater reef. Layered paper look, scissor-cut edges, drop shadows, vibrant colors.' },
+            { id: 14, category: 'texture', title: '14. Low-poly', desc: 'גיאומטריה של משחקי מחשב משנות ה-90. פשוט ויפה.', prompt: 'Create a low-poly 3D scene of a knight standing in a polygonal forest. Blocky structure, 90s-game vibe.' },
+
+            // Part C: TV/Cinema
+            { id: 5, category: 'tv', title: '5. רטרו אנימה 90s', desc: 'אווירת קלטת VHS, ניאון וגשם.', prompt: 'Create a retro 90s anime-style screenshot: a pilot looking out at a rainy neon city through a cockpit window, VHS grain, hand-painted textures.' },
+            { id: 6, category: 'tv', title: '6. מנגה (שחור לבן)', desc: 'קווי מהירות דרמטיים, הצללות רשת (screen-tone).', prompt: 'Create a monochrome manga panel depicting a samurai drawing a sword. Strict black and white ink, screen-tone shading, dramatic speed lines.' },
+            { id: 12, category: 'tv', title: '12. Mecha', desc: 'רובוטים ענקיים עם המון פרטים מכניים.', prompt: 'Create a detailed Mecha anime style illustration of a robot head with neon green accents, dramatic lighting.' },
+            { id: 16, category: 'tv', title: '16. קומיקס מערבי', desc: 'סגנון גיבורי על. קווים חזקים וצבעים בולטים.', prompt: 'Create a Western comic-style hero jumping between rooftops at sunset. Strong outlines, bold color palette, dramatic shadows.' },
+            { id: 17, category: 'tv', title: '17. אנימציה למבוגרים', desc: 'קווים משוחררים, סגנון סיטקום מצויר מודרני.', prompt: 'Create a modern adult-sitcom cartoon scene: a tired middle-aged guy debugging code in his messy living room. Loose linework, flat colors.' },
+            { id: 18, category: 'tv', title: '18. השראת פיקסאר', desc: 'תלת מימד חם, הבעות פנים אנושיות ואור רך.', prompt: 'Create a 3D-animated scene in a Pixar-inspired style of a kid inventor showing a robot prototype to friends. Warm lighting, expressive faces.' },
+
+            // Part D: Special
+            { id: 7, category: 'special', title: '7. פיקסל ארט (16-bit)', desc: 'נוסטלגיה מפוקסלת בגריד.', prompt: 'Create a 16-bit pixel art scene of a fantasy tavern interior. Limited palette, dithering shadows, grid-based pixelization.' },
+            { id: 8, category: 'special', title: '8. CGI פוטוריאליסטי', desc: 'רובוט חמוד ברינדור איכותי עם עומק שדה.', prompt: 'Create a high-fidelity CGI render of a small adorable robot with big expressive eyes in a futuristic nursery. Cinematic lighting, soft depth-of-field, ratio.' },
+            { id: 9, category: 'special', title: '9. קריקטורה בעיתון', desc: 'קווי דיו מוצלבים (Cross-hatching) וסגנון סאטירי.', prompt: 'Create a satirical editorial caricature of a businessman running with a giant money bag. Exaggerated features, ink cross-hatching, white background.' },
+            { id: 13, category: 'special', title: '13. צ\'יבי (Chibi)', desc: 'ראש גדול, גוף קטן. חמוד להפליא.', prompt: 'Create a stylized chibi vinyl-toy hybrid of a wizard holding a glowing orb. Big head, tiny body, pastel colors' },
+            { id: 19, category: 'special', title: '19. Synthwave', desc: 'שנות ה-80 העתידניות. רשתות ניאון, ורוד וטורקיז.', prompt: 'Create a synthwave-style neon portrait of a tech founder wearing reflective sunglasses, magenta and cyan palette, glowing grid background.' },
+        ];
+
+        const container = document.getElementById('cardsContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        
+        // Load progress from local storage
+        let completed = JSON.parse(localStorage.getItem('nanoBananaProgress')) || [];
+
+        function renderCards() {
+            container.innerHTML = '';
+            prompts.forEach(p => {
+                const isChecked = completed.includes(p.id) ? 'checked' : '';
+                
+                const card = document.createElement('div');
+                card.className = `card category-${p.category}`;
+                card.innerHTML = `
+                    <h3>${p.title}</h3>
+                    <div class="card-desc">${p.desc}</div>
+                    <div class="prompt-box" id="prompt-${p.id}">${p.prompt}</div>
+                    <div class="actions">
+                        <button class="btn btn-copy" onclick="copyToClipboard('${p.id}')">📋 העתק</button>
+                        <a href="https://gemini.google.com/" target="_blank" class="btn btn-try">🍌 צור ב-Nano Banana</a>
+                    </div>
+                    <label class="check-wrapper">
+                        <input type="checkbox" onchange="toggleComplete(${p.id})" ${isChecked}>
+                        <span>ניסיתי את זה!</span>
+                    </label>
+                `;
+                container.appendChild(card);
+            });
+            updateProgress();
+        }
+
+        function copyToClipboard(id) {
+            const text = document.getElementById(`prompt-${id}`).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast();
+            });
+        }
+
+        function toggleComplete(id) {
+            if (completed.includes(id)) {
+                completed = completed.filter(item => item !== id);
+            } else {
+                completed.push(id);
+            }
+            localStorage.setItem('nanoBananaProgress', JSON.stringify(completed));
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const percentage = (completed.length / prompts.length) * 100;
+            progressBar.style.width = percentage + '%';
+            progressText.innerText = `${completed.length}/${prompts.length}`;
+            
+            // Celebration if complete
+            if (completed.length === prompts.length) {
+                progressText.innerText = "🏆 סיימת הכל!";
+                progressBar.style.background = "#fdcb6e";
+            }
+        }
+
+        function showToast() {
+            const x = document.getElementById("toast");
+            x.className = "show";
+            setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3000);
+        }
+
+        // Initialize
+        renderCards();
+
+    </script>
+</body>
+</html>
