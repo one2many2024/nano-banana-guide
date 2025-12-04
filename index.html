@@ -1,8 +1,3 @@
-This is a fully functional, single-page interactive website. It includes a **"Copy to Clipboard"** feature, a **Progress Tracker** (gamification), and direct links to open **Google Gemini** (referred to here playfully as "Nano Banana Pro").
-
-You can save the code below as an `.html` file and open it in any browser.
-
-```html
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -33,10 +28,9 @@ You can save the code below as an `.html` file and open it in any browser.
         header {
             background: var(--secondary);
             color: white;
-            padding: 2rem 1rem;
+            padding: 3rem 1rem;
             text-align: center;
             position: relative;
-            overflow: hidden;
         }
 
         header h1 {
@@ -49,7 +43,7 @@ You can save the code below as an `.html` file and open it in any browser.
             font-size: 1.2rem;
             opacity: 0.9;
             max-width: 600px;
-            margin: 10px auto;
+            margin: 15px auto 0;
         }
 
         .banana-badge {
@@ -60,7 +54,7 @@ You can save the code below as an `.html` file and open it in any browser.
             border-radius: 20px;
             font-weight: bold;
             font-size: 0.9rem;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
@@ -101,6 +95,7 @@ You can save the code below as an `.html` file and open it in any browser.
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             gap: 25px;
+            padding-bottom: 60px;
         }
 
         /* Cards */
@@ -153,6 +148,12 @@ You can save the code below as an `.html` file and open it in any browser.
             text-align: left;
             overflow-x: auto;
             white-space: pre-wrap;
+            cursor: pointer;
+        }
+        
+        .prompt-box:hover {
+            background: #e6e9ed;
+            border-color: #b2bec3;
         }
 
         /* Buttons */
@@ -164,13 +165,13 @@ You can save the code below as an `.html` file and open it in any browser.
 
         .btn {
             border: none;
-            padding: 8px 12px;
+            padding: 10px 12px;
             border-radius: 6px;
             cursor: pointer;
             font-weight: 500;
             font-family: inherit;
             transition: background 0.2s;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             flex: 1;
             text-align: center;
             text-decoration: none;
@@ -179,17 +180,20 @@ You can save the code below as an `.html` file and open it in any browser.
             align-items: center;
         }
 
-        .btn-copy {
-            background: #dfe6e9;
-            color: #2d3436;
-        }
-        .btn-copy:hover { background: #b2bec3; }
-
-        .btn-try {
+        /* Modified "Create" button style to stand out */
+        .btn-action {
             background: var(--secondary);
             color: var(--primary);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
-        .btn-try:hover { background: #000; }
+        .btn-action:hover {
+            background: #000;
+            transform: translateY(-1px);
+        }
+        
+        .btn-action span {
+             margin-left: 6px;
+        }
 
         /* Checkbox wrapper */
         .check-wrapper {
@@ -200,6 +204,8 @@ You can save the code below as an `.html` file and open it in any browser.
             align-items: center;
             cursor: pointer;
             user-select: none;
+            font-size: 0.9rem;
+            color: #636e72;
         }
 
         .check-wrapper input {
@@ -207,6 +213,7 @@ You can save the code below as an `.html` file and open it in any browser.
             width: 18px;
             height: 18px;
             cursor: pointer;
+            accent-color: #00b894;
         }
 
         /* Footer */
@@ -215,16 +222,17 @@ You can save the code below as an `.html` file and open it in any browser.
             padding: 40px;
             color: #636e72;
             font-size: 0.9rem;
+            background: #dfe6e9;
         }
 
         /* Notification Toast */
         #toast {
             visibility: hidden;
             min-width: 250px;
-            background-color: #333;
-            color: #fff;
+            background-color: var(--secondary);
+            color: var(--primary);
             text-align: center;
-            border-radius: 4px;
+            border-radius: 8px;
             padding: 16px;
             position: fixed;
             z-index: 1000;
@@ -232,11 +240,13 @@ You can save the code below as an `.html` file and open it in any browser.
             bottom: 30px;
             transform: translateX(-50%);
             font-size: 17px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            font-weight: bold;
         }
 
         #toast.show {
             visibility: visible;
-            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+            animation: fadein 0.5s, fadeout 0.5s 3.5s;
         }
 
         @keyframes fadein {
@@ -256,7 +266,7 @@ You can save the code below as an `.html` file and open it in any browser.
     <header>
         <div class="banana-badge">🍌 Nano Banana Pro</div>
         <h1>בואו נלמד את המודלים לעבוד בשבילנו</h1>
-        <p>20 פרומפטים שיהפכו אתכם למאסטרים. זה לא קסם, זה שריר.</p>
+        <p>20 פרומפטים שיהפכו אתכם למאסטרים. בחרו פרומפט, לחצו "צור", והדביקו ב-Gemini.</p>
     </header>
 
     <div class="progress-container">
@@ -312,7 +322,6 @@ You can save the code below as an `.html` file and open it in any browser.
         const progressBar = document.getElementById('progressBar');
         const progressText = document.getElementById('progressText');
         
-        // Load progress from local storage
         let completed = JSON.parse(localStorage.getItem('nanoBananaProgress')) || [];
 
         function renderCards() {
@@ -325,10 +334,11 @@ You can save the code below as an `.html` file and open it in any browser.
                 card.innerHTML = `
                     <h3>${p.title}</h3>
                     <div class="card-desc">${p.desc}</div>
-                    <div class="prompt-box" id="prompt-${p.id}">${p.prompt}</div>
+                    <div class="prompt-box" id="prompt-${p.id}" onclick="copyOnly('${p.id}')" title="לחץ להעתקה בלבד">${p.prompt}</div>
                     <div class="actions">
-                        <button class="btn btn-copy" onclick="copyToClipboard('${p.id}')">📋 העתק</button>
-                        <a href="https://gemini.google.com/" target="_blank" class="btn btn-try">🍌 צור ב-Nano Banana</a>
+                        <button class="btn btn-action" onclick="copyAndGo('${p.id}')">
+                           🍌 צור ב-Nano Banana
+                        </button>
                     </div>
                     <label class="check-wrapper">
                         <input type="checkbox" onchange="toggleComplete(${p.id})" ${isChecked}>
@@ -340,10 +350,35 @@ You can save the code below as an `.html` file and open it in any browser.
             updateProgress();
         }
 
-        function copyToClipboard(id) {
+        // Logic: Copies text AND opens Gemini
+        function copyAndGo(id) {
+            const text = document.getElementById(`prompt-${id}`).innerText;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("הפרומפט הועתק! רק להדביק (Ctrl+V) ✨");
+                
+                // Small delay to ensure the user sees the feedback before tab switch
+                setTimeout(() => {
+                    window.open('https://gemini.google.com/', '_blank');
+                }, 300);
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                // Fallback if copy fails
+                window.open('https://gemini.google.com/', '_blank');
+            });
+            
+            // Automatically check the box for user convenience (gamification)
+            if (!completed.includes(id)) {
+                toggleComplete(id);
+                // We need to re-render to show the check, but avoid full flicker
+                // For simplicity here we just let them check it manually or update logic
+            }
+        }
+
+        function copyOnly(id) {
             const text = document.getElementById(`prompt-${id}`).innerText;
             navigator.clipboard.writeText(text).then(() => {
-                showToast();
+                showToast("הועתק ללוח! 📋");
             });
         }
 
@@ -355,6 +390,16 @@ You can save the code below as an `.html` file and open it in any browser.
             }
             localStorage.setItem('nanoBananaProgress', JSON.stringify(completed));
             updateProgress();
+            
+            // Simple DOM update to match state without full re-render
+            const inputs = document.querySelectorAll(`input[type="checkbox"]`);
+            // This is a rough update, full render is safer but heavier. 
+            // Since array order matches render order:
+             prompts.forEach((p, index) => {
+                 if (p.id === id) {
+                    inputs[index].checked = completed.includes(id);
+                 }
+             });
         }
 
         function updateProgress() {
@@ -362,20 +407,19 @@ You can save the code below as an `.html` file and open it in any browser.
             progressBar.style.width = percentage + '%';
             progressText.innerText = `${completed.length}/${prompts.length}`;
             
-            // Celebration if complete
             if (completed.length === prompts.length) {
                 progressText.innerText = "🏆 סיימת הכל!";
                 progressBar.style.background = "#fdcb6e";
             }
         }
 
-        function showToast() {
+        function showToast(message) {
             const x = document.getElementById("toast");
+            x.innerText = message;
             x.className = "show";
-            setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3000);
+            setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3500);
         }
 
-        // Initialize
         renderCards();
 
     </script>
